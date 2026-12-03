@@ -4,8 +4,8 @@
 (() => {
   const TIME_PRESETS = [
     { id: 'any', label: 'Any', values: [] },
-    { id: 'short', label: '≤ 30m', values: ['< 30min'] },
-    { id: 'hour', label: '≤ 1h', values: ['< 30min', '30min - 1h'] },
+    { id: 'short', label: '≤30m', values: ['< 30min'] },
+    { id: 'hour', label: '≤1h', values: ['< 30min', '30min - 1h'] },
     { id: 'mid', label: '1–2h', values: ['1-2h'] },
     { id: 'long', label: '2h+', values: ['2-3h', '3-4h', '> 4h'] },
   ];

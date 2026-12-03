@@ -1,4 +1,4 @@
-const cacheVersion = 'playchest-v11';
+const cacheVersion = 'playchest-v12';
 const shellCacheName = `${cacheVersion}-shell`;
 const dataCacheName = `${cacheVersion}-data`;
 const imageCacheName = `${cacheVersion}-images`;
