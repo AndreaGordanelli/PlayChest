@@ -91,7 +91,19 @@ def _mergeBoardGame(existing: BoardGame, incoming: BoardGame) -> None:
         existing.expansion_parent_ids = existingParents
 
 
-def load_merged_collection(downloader, user_names: List[str], extra_params) -> List[BoardGame]:
+def load_merged_collection(
+    downloader,
+    user_names: List[str],
+    extra_params,
+    keep_orphan_expansions: bool = False,
+) -> List[BoardGame]:
+    """Download and merge collections.
+
+    Expansions are nested under an owned base game. With
+    keep_orphan_expansions, expansions whose base game is not in these
+    collections are also returned as hidden rows, so a later group merge can
+    attach them to a base game another member owns.
+    """
     merged_games: Dict[int, BoardGame] = {}
     merged_expansions: Dict[int, BoardGame] = {}
 
@@ -119,6 +131,8 @@ def load_merged_collection(downloader, user_names: List[str], extra_params) -> L
     for game in merged_games.values():
         game.expansions = []
 
+    orphans: List[BoardGame] = []
+
     for expansion in merged_expansions.values():
         parentIds = getattr(expansion, "expansion_parent_ids", None) or []
         attached = False
@@ -130,5 +144,8 @@ def load_merged_collection(downloader, user_names: List[str], extra_params) -> L
                 parent.expansions.append(expansion)
             attached = True
         # Keep expansions nested under a parent. Never add DLC/expansions as their own cards.
+        if not attached and keep_orphan_expansions:
+            expansion.is_hidden_expansion = True
+            orphans.append(expansion)
 
-    return list(merged_games.values())
+    return list(merged_games.values()) + orphans
