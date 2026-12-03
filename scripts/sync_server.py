@@ -18,6 +18,8 @@ from urllib.parse import parse_qs, urlparse
 script_dir = Path(__file__).parent
 sys.path.insert(0, str(script_dir))
 
+from gamecache import account_api  # noqa: E402
+
 APP_DIR = Path(os.environ.get("GAMECACHE_APP_DIR", "/app"))
 DATA_DIR = Path(os.environ.get("GAMECACHE_DATA_DIR", "/app/data"))
 HTML_DIR = Path(os.environ.get("GAMECACHE_HTML_DIR", "/usr/share/nginx/html"))
@@ -35,6 +37,7 @@ LOGIN_WINDOW_SECONDS = 600
 LOGIN_MAX_ATTEMPTS = 20
 loginAttemptState = {"startedAt": 0.0, "count": 0}
 loginAttemptLock = threading.Lock()
+ACCOUNT_API = None
 
 
 disconnectedErrors = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
@@ -266,13 +269,16 @@ class SyncApiHandler(BaseHTTPRequestHandler):
         except disconnectedErrors:
             return
 
-    def _send_json(self, status_code, payload, cookies=None):
+    def _send_json(self, status_code, payload, cookies=None, private=False):
         body = json.dumps(payload).encode("utf-8")
         try:
             self.send_response(status_code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Access-Control-Allow-Origin", "*")
+            if private:
+                self.send_header("Cache-Control", "no-store")
+            else:
+                self.send_header("Access-Control-Allow-Origin", "*")
             for cookie in cookies or []:
                 self.send_header("Set-Cookie", cookie)
             self.end_headers()
@@ -327,18 +333,84 @@ class SyncApiHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         if length <= 0:
             return {}
+        if length > 2_000_000:
+            raise ValueError("Request body is too large")
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
+
+    def _clientIp(self):
+        remote = self.client_address[0] if self.client_address else ""
+        # nginx in the same container forwards the real address.
+        if remote in ("127.0.0.1", "::1"):
+            return (self.headers.get("X-Real-IP") or remote).strip()
+        return remote
+
+    def _currentUser(self):
+        if not ACCOUNT_API:
+            return None
+        return ACCOUNT_API.store.user_for_session(self._readCookies().get(account_api.SESSION_COOKIE, ""))
+
+    def _handleAccountApi(self, method):
+        path = urlparse(self.path).path
+        if not ACCOUNT_API or not ACCOUNT_API.handles(path):
+            return False
+        body = {}
+        if method in ("POST", "PUT", "PATCH", "DELETE"):
+            try:
+                body = self._read_json_body()
+            except ValueError:
+                self._send_json(400, {"error": "Request body must be valid JSON"})
+                return True
+            if not isinstance(body, dict):
+                self._send_json(400, {"error": "Request body must be a JSON object"})
+                return True
+        request = account_api.Request(method, path, self.headers, body, self._clientIp(), self._readCookies())
+        response = ACCOUNT_API.dispatch(request)
+        if response.payload is not None:
+            self._send_json(response.status, response.payload, cookies=response.cookies, private=True)
+            return True
+        self._send_file(response)
+        return True
+
+    def _send_file(self, response):
+        try:
+            self.send_response(response.status)
+            for name, value in response.headers.items():
+                if response.status == 304 and name == "Content-Length":
+                    continue
+                self.send_header(name, value)
+            self.end_headers()
+            if response.file_path and response.status == 200:
+                with open(response.file_path, "rb") as handle:
+                    while True:
+                        chunk = handle.read(256 * 1024)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+        except disconnectedErrors:
+            return
 
     def do_OPTIONS(self):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
 
+    def do_HEAD(self):
+        if self._handleAccountApi("HEAD"):
+            return
+        self._send_json(404, {"error": "Not found"})
+
+    def do_PATCH(self):
+        if self._handleAccountApi("PATCH"):
+            return
+        self._send_json(404, {"error": "Not found"})
+
     def do_GET(self):
         path = urlparse(self.path).path
+        if self._handleAccountApi("GET"):
+            return
 
         if path == "/health":
             self._send_json(200, {"status": "ok"})
@@ -359,10 +431,19 @@ class SyncApiHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/notes":
+            user = self._currentUser()
+            if user:
+                self._send_json(200, ACCOUNT_API.store.get_user_data(user["id"], "notes", {}), private=True)
+                return
             self._send_json(200, read_json(NOTES_PATH, {}))
             return
 
         if path == "/api/nights":
+            user = self._currentUser()
+            if user:
+                nights = ACCOUNT_API.store.get_user_data(user["id"], "nights", [])
+                self._send_json(200, {"nights": nights if isinstance(nights, list) else []}, private=True)
+                return
             payload = read_json(NIGHTS_PATH, {"nights": []})
             nights = payload.get("nights") if isinstance(payload, dict) else payload
             if not isinstance(nights, list):
@@ -388,6 +469,8 @@ class SyncApiHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if self._handleAccountApi("POST"):
+            return
 
         if path == "/api/admin/login":
             if not getAdminPassword():
@@ -453,20 +536,49 @@ class SyncApiHandler(BaseHTTPRequestHandler):
 
         self._send_json(404, {"error": "Not found"})
 
+    def _sharedDataWriter(self):
+        """Who may write notes and nights: a signed-in user (their own), or the admin (the shared copy)."""
+        user = self._currentUser()
+        if user:
+            return user
+        if self._isAdminAuthenticated() or not getAdminPassword():
+            # Without an admin password the instance is a private single-household install.
+            return "shared"
+        self._send_json(401, {"error": "Sign in to save notes and game nights"})
+        return None
+
     def do_PUT(self):
         path = urlparse(self.path).path
+        if self._handleAccountApi("PUT"):
+            return
+
+        if path in ("/api/notes", "/api/nights"):
+            writer = self._sharedDataWriter()
+            if not writer:
+                return
+            try:
+                payload = self._read_json_body()
+            except ValueError:
+                self._send_json(400, {"error": "Request body must be valid JSON"})
+                return
 
         if path == "/api/notes":
-            payload = self._read_json_body()
             if not isinstance(payload, dict):
                 self._send_json(400, {"error": "Notes payload must be an object"})
+                return
+            if writer != "shared":
+                try:
+                    ACCOUNT_API.store.set_user_data(writer["id"], "notes", payload)
+                except account_api.AccountError as error:
+                    self._send_json(error.status, {"error": str(error)})
+                    return
+                self._send_json(200, {"saved": True, "notesCount": len(payload)}, private=True)
                 return
             write_json(NOTES_PATH, payload)
             self._send_json(200, {"saved": True, "notesCount": len(payload)})
             return
 
         if path == "/api/nights":
-            payload = self._read_json_body()
             nights = payload.get("nights") if isinstance(payload, dict) else payload
             if not isinstance(nights, list):
                 self._send_json(400, {"error": "nights must be an array"})
@@ -485,6 +597,10 @@ class SyncApiHandler(BaseHTTPRequestHandler):
                     "name": name[:60],
                     "filters": filters,
                 })
+            if writer != "shared":
+                ACCOUNT_API.store.set_user_data(writer["id"], "nights", cleaned)
+                self._send_json(200, {"saved": True, "nights": cleaned}, private=True)
+                return
             write_json(NIGHTS_PATH, {"nights": cleaned})
             self._send_json(200, {"saved": True, "nights": cleaned})
             return
@@ -508,6 +624,8 @@ class SyncApiHandler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         parsed = urlparse(self.path)
+        if self._handleAccountApi("DELETE"):
+            return
         if parsed.path == "/api/usernames":
             if not self._requireAdmin():
                 return
@@ -557,10 +675,41 @@ class SyncApiServer(ThreadingHTTPServer):
         super().handle_error(request, client_address)
 
 
+def create_account_api(data_dir=None, import_collection=None, start_worker=True):
+    """Set up accounts, the library worker and the API routes."""
+    data_dir = Path(data_dir or DATA_DIR)
+    store = account_api.AccountStore(data_dir / "accounts.sqlite")
+    paths = account_api.LibraryPaths(data_dir)
+    worker = account_api.LibraryWorker(store, paths, APP_DIR, import_collection=import_collection)
+    if start_worker:
+        worker.start()
+    return account_api.AccountApi(store, worker, paths, instance_library=DB_PATH)
+
+
+def start_refresh_loop(api):
+    """Re-import linked collections every few hours so plays and new games show up."""
+    interval = int(os.environ.get("GAMECACHE_USER_REFRESH_INTERVAL", str(6 * 60 * 60)))
+    if interval <= 0:
+        return
+
+    def loop():
+        while True:
+            time.sleep(min(interval, 15 * 60))
+            try:
+                api.worker.refresh_stale(interval)
+            except Exception as error:  # never let the loop die
+                print(f"Collection refresh failed: {error}", file=sys.stderr)
+
+    threading.Thread(target=loop, name="collection-refresh", daemon=True).start()
+
+
 def main():
+    global ACCOUNT_API
     host = os.environ.get("GAMECACHE_SYNC_HOST", "127.0.0.1")
     port = int(os.environ.get("GAMECACHE_SYNC_PORT", "9090"))
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    ACCOUNT_API = create_account_api()
+    start_refresh_loop(ACCOUNT_API)
     server = SyncApiServer((host, port), SyncApiHandler)
     print(f"PlayChest sync API listening on http://{host}:{port}")
     server.serve_forever()

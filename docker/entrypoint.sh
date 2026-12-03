@@ -9,22 +9,14 @@ configPath="${appDir}/config.ini"
 
 mkdir -p "${htmlDir}" "${dataDir}" "${htmlDir}/vendor" "${htmlDir}/icons"
 
-cp "${appDir}/index.html" "${htmlDir}/index.html"
-cp "${appDir}/style.css" "${htmlDir}/style.css"
-cp "${appDir}/app-sqlite.js" "${htmlDir}/app-sqlite.js"
-cp "${appDir}/features.js" "${htmlDir}/features.js"
-cp "${appDir}/theme.js" "${htmlDir}/theme.js"
-cp "${appDir}/sw.js" "${htmlDir}/sw.js"
-cp "${appDir}/manifest.webmanifest" "${htmlDir}/manifest.webmanifest"
-cp "${appDir}/favicon.ico" "${htmlDir}/favicon.ico"
+for file in index.html account.html admin.html style.css app-sqlite.js features.js ui.js session.js \
+  account.js admin.js theme.js sw.js manifest.webmanifest favicon.ico; do
+  if [ -f "${appDir}/${file}" ]; then
+    cp "${appDir}/${file}" "${htmlDir}/${file}"
+  fi
+done
 cp -a "${appDir}/vendor/." "${htmlDir}/vendor/"
 cp -a "${appDir}/icons/." "${htmlDir}/icons/"
-if [ -f "${appDir}/admin.html" ]; then
-  cp "${appDir}/admin.html" "${htmlDir}/admin.html"
-fi
-if [ -f "${appDir}/admin.js" ]; then
-  cp "${appDir}/admin.js" "${htmlDir}/admin.js"
-fi
 
 rm -f "${htmlDir}/config.ini"
 
