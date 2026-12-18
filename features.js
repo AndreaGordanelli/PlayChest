@@ -34,21 +34,25 @@
     if (event.target === modal) closeModal();
   });
 
+  // Keep each signed-in person's local copy separate on shared devices.
+  const scoped = key => key + (window.playChestSession?.storageScope?.() || '');
+
   async function loadPersonalNotes() {
+    await window.playChestSession?.ready;
     try {
-      const response = await fetch('/api/notes');
+      const response = await fetch('/api/notes', { cache: 'no-store', credentials: 'same-origin' });
       if (response.ok) {
         personalNotes = await response.json();
       }
     } catch (error) {
-      const localNotes = localStorage.getItem('gamecachePersonalNotes');
+      const localNotes = localStorage.getItem(scoped('gamecachePersonalNotes'));
       personalNotes = localNotes ? JSON.parse(localNotes) : {};
     }
     notesLoaded = true;
   }
 
   async function savePersonalNotes() {
-    localStorage.setItem('gamecachePersonalNotes', JSON.stringify(personalNotes));
+    localStorage.setItem(scoped('gamecachePersonalNotes'), JSON.stringify(personalNotes));
     clearTimeout(notesSaveTimer);
     notesSaveTimer = setTimeout(async () => {
       try {
@@ -589,23 +593,24 @@
   }
 
   async function loadSavedNights() {
+    await window.playChestSession?.ready;
     try {
       const response = await fetch('/api/nights', { cache: 'no-store' });
       if (response.ok) {
         const payload = await response.json();
         savedNights = Array.isArray(payload.nights) ? payload.nights : [];
-        localStorage.setItem(nightsStorageKey, JSON.stringify(savedNights));
+        localStorage.setItem(scoped(nightsStorageKey), JSON.stringify(savedNights));
         return;
       }
     } catch (error) {
       // fall through to localStorage
     }
-    const localNights = localStorage.getItem(nightsStorageKey);
+    const localNights = localStorage.getItem(scoped(nightsStorageKey));
     savedNights = localNights ? JSON.parse(localNights) : [];
   }
 
   async function persistSavedNights() {
-    localStorage.setItem(nightsStorageKey, JSON.stringify(savedNights));
+    localStorage.setItem(scoped(nightsStorageKey), JSON.stringify(savedNights));
     try {
       await fetch('/api/nights', {
         method: 'PUT',
@@ -841,6 +846,7 @@
       loadPersonalNotes().then(() => enhanceVisibleGames());
       return;
     }
+    if (document.body.classList.contains('is-onboarding')) return;
     setTimeout(waitForAppReady, 250);
   }
 

@@ -81,22 +81,31 @@ function getDatabaseVersion(response) {
     || String(Date.now());
 }
 
-async function getDatabaseUrl() {
+async function resolveLibrary() {
+  const session = window.playChestSession;
+  if (!session) return { id: 'site', url: './gamecache.sqlite.gz' };
+  await session.ready;
+  return session.getLibrary();
+}
+
+async function getDatabaseUrl(baseUrl) {
+  const separator = baseUrl.includes('?') ? '&' : '?';
   try {
-    const response = await fetch('./gamecache.sqlite.gz', { method: 'HEAD', cache: 'no-store' });
+    const response = await fetch(baseUrl, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
     const version = encodeURIComponent(getDatabaseVersion(response));
-    watchForCollectionUpdates(version);
-    return `./gamecache.sqlite.gz?v=${version}`;
+    watchForCollectionUpdates(baseUrl, version);
+    return `${baseUrl}${separator}v=${version}`;
   } catch (error) {
-    return `./gamecache.sqlite.gz?v=${Date.now()}`;
+    return `${baseUrl}${separator}v=${Date.now()}`;
   }
 }
 
-function watchForCollectionUpdates(currentVersion) {
+function watchForCollectionUpdates(baseUrl, currentVersion) {
   if (!currentVersion) return;
   setInterval(async () => {
     try {
-      const response = await fetch('./gamecache.sqlite.gz', { method: 'HEAD', cache: 'no-store' });
+      const response = await fetch(baseUrl, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
+      if (!response.ok) return;
       const version = encodeURIComponent(getDatabaseVersion(response));
       if (version && version !== currentVersion) {
         showReloadBanner();
@@ -104,7 +113,7 @@ function watchForCollectionUpdates(currentVersion) {
     } catch (error) {
       // Ignore polling errors while browsing offline.
     }
-  }, 10000);
+  }, 30000);
 }
 
 function showReloadBanner() {
@@ -118,12 +127,19 @@ async function initializeDatabase() {
       locateFile: file => `./vendor/${file}`
     });
 
-    const dbUrl = await getDatabaseUrl();
+    const library = await resolveLibrary();
+    if (!library) {
+      // Signed out with no shared library, or the user's collection isn't ready yet.
+      window.playChestSession.showBlocked();
+      return;
+    }
+
+    const dbUrl = await getDatabaseUrl(library.url);
 
     console.log(`Loading database from: ${dbUrl}`);
 
-    let response = await fetch(dbUrl, { cache: 'no-store' });
-    if (!response.ok) {
+    let response = await fetch(dbUrl, { cache: 'no-store', credentials: 'same-origin' });
+    if (!response.ok && library.id === 'site') {
       const legacyDbUrl = './mybgg.sqlite.gz';
       console.warn(`Primary database URL failed (${dbUrl}), trying legacy local file: ${legacyDbUrl}`);
       response = await fetch(legacyDbUrl, { cache: 'no-store' });

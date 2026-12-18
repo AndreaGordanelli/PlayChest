@@ -1,4 +1,4 @@
-const cacheVersion = 'playchest-v12';
+const cacheVersion = 'playchest-v13';
 const shellCacheName = `${cacheVersion}-shell`;
 const dataCacheName = `${cacheVersion}-data`;
 const imageCacheName = `${cacheVersion}-images`;
@@ -10,6 +10,9 @@ const appShell = [
   './app-sqlite.js',
   './features.js',
   './ui.js',
+  './session.js',
+  './account.html',
+  './account.js',
   './theme.js',
   './admin.html',
   './admin.js',
@@ -57,7 +60,8 @@ async function networkFirst(request, cacheName) {
     }
     return response;
   } catch (error) {
-    const cached = await cache.match(request) || await caches.match(request);
+    const cached = await cache.match(request) || await caches.match(request)
+      || await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
     throw error;
   }
@@ -122,6 +126,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
+  // Signed-in libraries are cached so the last one opened still works offline.
+  if (url.pathname.startsWith('/api/library/') && isDatabaseRequest(url)) {
+    event.respondWith(networkFirst(request, dataCacheName));
+    return;
+  }
+
   if (isApiRequest(url)) return;
 
   if (request.mode === 'navigate') {
@@ -134,7 +144,7 @@ self.addEventListener('fetch', (event) => {
       } catch (error) {
         const offlinePage = url.pathname.endsWith('admin.html')
           ? './admin.html'
-          : './index.html';
+          : url.pathname.endsWith('account.html') ? './account.html' : './index.html';
         return await caches.match(offlinePage)
           || await caches.match('./index.html')
           || await caches.match('./');

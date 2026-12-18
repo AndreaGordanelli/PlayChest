@@ -2608,3 +2608,867 @@ body:has(.game-card[open])::before {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ==========================================================================
+   Accounts: avatar button, library picker, onboarding, account page
+   ========================================================================== */
+
+.accountSlot {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.accountBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 2px;
+    border-radius: var(--radiusPill);
+    color: var(--colorTextMuted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.accountBtn:hover {
+    color: var(--colorTextStrong);
+}
+
+.accountBtnSignIn {
+    padding: 0 12px 0 8px;
+    background: var(--colorChip);
+    color: var(--colorTextStrong);
+}
+
+.accountBtnSignIn:hover {
+    background: var(--colorChipHover);
+}
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--colorAccent), #b06bff);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.accountBtn:focus-visible .avatar {
+    outline: 2px solid var(--colorAccent);
+    outline-offset: 2px;
+}
+
+.libraryPickerWrap {
+    position: relative;
+    display: inline-flex;
+    min-width: 0;
+}
+
+.libraryPicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    margin: -4px -8px;
+    padding: 4px 6px 4px 8px;
+    border: 0;
+    border-radius: var(--radiusSm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+
+.libraryPicker:hover,
+.libraryPicker[aria-expanded="true"] {
+    background: var(--colorChip);
+}
+
+.libraryPickerName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.libraryPicker .material-symbols-rounded {
+    color: var(--colorTextMuted);
+}
+
+.libraryMenu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -8px;
+    z-index: 40;
+    display: grid;
+    gap: 2px;
+    width: min(320px, calc(100vw - 32px));
+    padding: 6px;
+    border: 1px solid var(--colorBorder);
+    border-radius: var(--radiusMd);
+    background: var(--colorSurface);
+    box-shadow: var(--shadowLift);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: normal;
+}
+
+.libraryMenuLabel {
+    padding: 8px 10px 4px;
+    color: var(--colorTextMuted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.libraryMenuItem {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radiusSm);
+    background: transparent;
+    color: var(--colorText);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.libraryMenuItem:hover,
+.libraryMenuItem:focus-visible {
+    background: var(--colorChip);
+    color: var(--colorTextStrong);
+    outline: none;
+}
+
+.libraryMenuItem.is-active {
+    color: var(--colorAccentText);
+}
+
+.libraryMenuItem[disabled] {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.libraryMenuName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.libraryMenuMeta {
+    color: var(--colorTextMuted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.libraryMenuManage {
+    margin-top: 4px;
+    border-top: 1px solid var(--colorBorderSubtle);
+    border-radius: 0 0 var(--radiusSm) var(--radiusSm);
+    color: var(--colorAccentText);
+}
+
+/* Onboarding panel shown in place of the library */
+body.is-onboarding .searchMeta,
+body.is-onboarding .quickBar,
+body.is-onboarding .toolbar,
+body.is-onboarding .search-box {
+    display: none;
+}
+
+.onboarding {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    max-width: 520px;
+    margin: 56px auto;
+    padding: 0 8px;
+    text-align: center;
+    color: var(--colorText);
+}
+
+.onboarding h2 {
+    margin: 0;
+    text-transform: none;
+    color: var(--colorTextStrong);
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+
+.onboarding p {
+    margin: 0;
+    line-height: 1.55;
+}
+
+.onboardingArt {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 4px;
+    border-radius: 22px;
+    background: var(--colorAccentSoft);
+    color: var(--colorAccentText);
+}
+
+.onboardingArtError {
+    background: var(--colorErrorBg);
+    color: var(--colorError);
+}
+
+.logoLarge {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+}
+
+.logoLarge::before {
+    width: 30px;
+    height: 30px;
+}
+
+.loadingSpinnerLarge {
+    width: 36px;
+    height: 36px;
+}
+
+.icon-large {
+    font-size: 36px;
+}
+
+.onboardingActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.onboardingActions a,
+.accountPage a.primary-btn,
+.accountPage a.secondary-btn {
+    text-decoration: none;
+}
+
+.onboardingActions .primary-btn,
+.onboardingActions .secondary-btn {
+    min-height: 42px;
+    padding: 0 20px;
+}
+
+.onboardingSteps {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 18px 20px;
+    border: 1px solid var(--colorBorderSubtle);
+    border-radius: var(--radiusMd);
+    background: var(--colorSurface);
+    list-style: none;
+    text-align: left;
+}
+
+.onboardingSteps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.onboardingSteps .material-symbols-rounded {
+    color: var(--colorAccentText);
+}
+
+.onboardingForm {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-top: 6px;
+}
+
+.onboardingForm input {
+    flex: 1;
+    min-width: 0;
+}
+
+.onboardingHint {
+    color: var(--colorTextMuted);
+    font-size: 14px;
+}
+
+.onboardingHint a,
+.accountPage .textLink {
+    color: var(--colorAccentText);
+    font-weight: 600;
+}
+
+.onboardingError,
+.formError {
+    color: var(--colorError);
+    font-weight: 500;
+}
+
+.formError {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Shared form fields */
+.field {
+    display: grid;
+    gap: 6px;
+    text-align: left;
+}
+
+.field > span {
+    color: var(--colorTextStrong);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.field small {
+    color: var(--colorTextMuted);
+    font-size: 12px;
+}
+
+.onboardingForm input,
+.field input,
+.inlineForm input {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--colorBorder);
+    border-radius: var(--radiusSm);
+    background: var(--colorSurface);
+    color: var(--colorTextStrong);
+    font: inherit;
+}
+
+.onboardingForm input:focus,
+.field input:focus,
+.inlineForm input:focus {
+    border-color: var(--colorAccent);
+    outline: 3px solid var(--colorAccentSoft);
+}
+
+.onboardingForm .primary-btn {
+    min-height: 42px;
+}
+
+.primary-btn:disabled,
+.secondary-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.dangerBtn {
+    border-color: var(--colorErrorBorder);
+    color: var(--colorError);
+}
+
+.dangerBtn:hover {
+    background: var(--colorErrorBg);
+}
+
+/* Account page */
+.accountPage {
+    min-height: 100vh;
+    background: var(--colorApp);
+}
+
+.accountTopbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px var(--gutter);
+    padding-top: max(12px, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--colorBorderSubtle);
+    background: var(--colorSidebar);
+}
+
+.accountTopbar .backLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 0 12px 0 8px;
+    height: 36px;
+    border-radius: var(--radiusSm);
+    background: var(--colorChip);
+    color: var(--colorTextStrong);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.accountTopbar .backLink:hover {
+    background: var(--colorChipHover);
+}
+
+.accountMain {
+    display: grid;
+    gap: 20px;
+    width: min(760px, 100%);
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+}
+
+.accountMain > h1 {
+    margin: 0;
+    color: var(--colorTextStrong);
+    font-size: 26px;
+    letter-spacing: -0.03em;
+}
+
+.card {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--colorBorderSubtle);
+    border-radius: var(--radiusLg);
+    background: var(--colorSurface);
+    box-shadow: var(--shadowCard);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cardHeader h2 {
+    margin: 0;
+    text-transform: none;
+    color: var(--colorTextStrong);
+    font-size: 17px;
+    letter-spacing: -0.015em;
+}
+
+.cardHeader p {
+    margin: 2px 0 0;
+    color: var(--colorTextMuted);
+    font-size: 14px;
+}
+
+.cardHeader > .material-symbols-rounded {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--colorAccentSoft);
+    color: var(--colorAccentText);
+}
+
+.cardHeader .cardHeaderAction {
+    margin-left: auto;
+}
+
+.authCard {
+    width: min(420px, 100%);
+    margin: 24px auto 0;
+}
+
+.authCard h1 {
+    margin: 0;
+    color: var(--colorTextStrong);
+    font-size: 24px;
+    letter-spacing: -0.03em;
+    text-align: center;
+}
+
+.authTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: var(--radiusSm);
+    background: var(--colorChip);
+}
+
+.authTabs button {
+    height: 34px;
+    border: 0;
+    border-radius: var(--radiusXs);
+    background: transparent;
+    color: var(--colorTextMuted);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.authTabs button[aria-selected="true"] {
+    background: var(--colorSurface);
+    color: var(--colorTextStrong);
+    box-shadow: var(--shadowCard);
+}
+
+.stackForm {
+    display: grid;
+    gap: 14px;
+}
+
+.stackForm .primary-btn {
+    min-height: 42px;
+}
+
+.inlineForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.inlineForm input {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.inlineForm .primary-btn,
+.inlineForm .secondary-btn {
+    min-height: 42px;
+}
+
+.inviteBanner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border: 1px solid var(--colorAccent);
+    border-radius: var(--radiusLg);
+    background: var(--colorAccentSoft);
+    color: var(--colorTextStrong);
+}
+
+.inviteBanner p {
+    flex: 1 1 240px;
+    margin: 0;
+}
+
+.statusPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radiusPill);
+    background: var(--colorChip);
+    color: var(--colorText);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.statusPill::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--colorTextMuted);
+}
+
+.statusPill[data-status="ready"]::before {
+    background: #22a06b;
+}
+
+.statusPill[data-status="queued"]::before,
+.statusPill[data-status="syncing"]::before {
+    background: #e2a400;
+    animation: pulse 1.2s ease-in-out infinite;
+}
+
+.statusPill[data-status="failed"]::before {
+    background: var(--colorError);
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.3;
+    }
+}
+
+.bggStatus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: var(--colorTextMuted);
+    font-size: 14px;
+}
+
+.groupList {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.groupItem {
+    border: 1px solid var(--colorBorderSubtle);
+    border-radius: var(--radiusMd);
+    background: var(--colorBg);
+}
+
+.groupItem > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.groupItem > summary::-webkit-details-marker {
+    display: none;
+}
+
+.groupIcon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: hsl(var(--groupHue, 250) 70% 60% / 0.16);
+    color: hsl(var(--groupHue, 250) 60% 45%);
+    font-weight: 700;
+}
+
+html[data-theme="dark"] .groupIcon {
+    color: hsl(var(--groupHue, 250) 80% 75%);
+}
+
+.groupName {
+    display: grid;
+    min-width: 0;
+}
+
+.groupName strong {
+    overflow: hidden;
+    color: var(--colorTextStrong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.groupName span {
+    color: var(--colorTextMuted);
+    font-size: 13px;
+}
+
+.groupItem > summary .chevron {
+    margin-left: auto;
+    color: var(--colorTextMuted);
+    transition: transform 0.15s var(--ease);
+}
+
+.groupItem[open] > summary .chevron {
+    transform: rotate(180deg);
+}
+
+.groupBody {
+    display: grid;
+    gap: 14px;
+    padding: 4px 14px 14px;
+}
+
+.memberList {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.memberRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: var(--radiusSm);
+}
+
+.memberRow:hover {
+    background: var(--colorChip);
+}
+
+.memberRow .avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+}
+
+.memberInfo {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+}
+
+.memberInfo strong {
+    color: var(--colorTextStrong);
+    font-size: 14px;
+}
+
+.memberInfo span {
+    overflow: hidden;
+    color: var(--colorTextMuted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.roleBadge {
+    padding: 2px 8px;
+    border-radius: var(--radiusPill);
+    background: var(--colorAccentSoft);
+    color: var(--colorAccentText);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.inviteBox {
+    display: flex;
+    gap: 8px;
+}
+
+.inviteBox input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px dashed var(--colorBorder);
+    border-radius: var(--radiusSm);
+    background: var(--colorSurface);
+    color: var(--colorText);
+    font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.groupActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.groupActions .spacer {
+    flex: 1;
+}
+
+.emptyState {
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed var(--colorBorder);
+    border-radius: var(--radiusMd);
+    color: var(--colorTextMuted);
+    text-align: center;
+}
+
+.profileRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.profileRow .avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+}
+
+.profileRow .memberInfo strong {
+    font-size: 16px;
+}
+
+.profileRow .memberInfo span {
+    font-size: 14px;
+}
+
+.dangerZone summary {
+    color: var(--colorTextMuted);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dangerZone[open] summary {
+    margin-bottom: 14px;
+}
+
+.dangerGrid {
+    display: grid;
+    gap: 20px;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: var(--radiusSm);
+    background: var(--colorTextStrong);
+    color: var(--colorApp);
+    font-weight: 600;
+    box-shadow: var(--shadowLift);
+    transform: translateX(-50%);
+}
+
+@media (min-width: 1024px) {
+    .searchTop {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-areas:
+            "brand account theme"
+            "search search search"
+            "nav nav nav";
+    }
+
+    .accountSlot {
+        grid-area: account;
+    }
+
+    .accountBtnLabel {
+        display: none;
+    }
+
+    .accountBtnSignIn {
+        padding: 0 8px;
+    }
+}
+
+@media (max-width: 760px) {
+    .accountSlot:not([hidden]) {
+        margin-left: auto;
+    }
+
+    .accountSlot:not([hidden]) + .theme-toggle {
+        margin-left: 0;
+    }
+
+    .onboarding {
+        margin: 28px auto;
+    }
+
+    .onboardingForm {
+        flex-direction: column;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .accountMain {
+        padding-top: 20px;
+    }
+}

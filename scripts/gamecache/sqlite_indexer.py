@@ -3,6 +3,7 @@ import json
 import logging
 from typing import List, Dict, Any
 from .models import BoardGame
+from .library_schema import create_games_table
 import io
 import time  # Added for fetch_image retry
 from .vendor import colorgram
@@ -28,46 +29,7 @@ class SqliteIndexer:
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
 
-        # Drop existing table if it exists
-        cursor.execute('DROP TABLE IF EXISTS games')
-
-        # Create games table with all necessary fields
-        cursor.execute('''
-            CREATE TABLE games (
-                id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
-                description TEXT,
-                categories TEXT,  -- JSON array
-                mechanics TEXT,   -- JSON array
-                players TEXT,     -- JSON array of [number, type] pairs
-                weight REAL,
-                playing_time TEXT,
-                min_age INTEGER,
-                rank INTEGER,
-                usersrated INTEGER,
-                numowned INTEGER,
-                rating REAL,
-                numplays INTEGER,
-                image TEXT,
-                tags TEXT,        -- JSON array of BGG collection status flags
-                collection_owners TEXT,  -- JSON array of BGG usernames
-                previous_players TEXT,  -- JSON array
-                expansions TEXT,  -- JSON array
-                color TEXT,       -- Changed from colors to color (singular)
-                is_expansion INTEGER
-            )
-        ''')
-
-        # Create indexes for better search performance
-        cursor.execute('CREATE INDEX idx_name ON games(name)')
-        cursor.execute('CREATE INDEX idx_categories ON games(categories)')
-        cursor.execute('CREATE INDEX idx_mechanics ON games(mechanics)')
-        cursor.execute('CREATE INDEX idx_weight ON games(weight)')
-        cursor.execute('CREATE INDEX idx_playing_time ON games(playing_time)')
-        cursor.execute('CREATE INDEX idx_min_age ON games(min_age)')
-        cursor.execute('CREATE INDEX idx_rank ON games(rank)')
-        cursor.execute('CREATE INDEX idx_rating ON games(rating)')
-        cursor.execute('CREATE INDEX idx_numplays ON games(numplays)')
+        create_games_table(cursor)
 
         conn.commit()
         conn.close()
@@ -145,8 +107,8 @@ class SqliteIndexer:
                     id, name, description, categories, mechanics, players,
                     weight, playing_time, min_age, rank, usersrated, numowned,
                     rating, numplays, image, tags, collection_owners,
-                    previous_players, expansions, color, is_expansion
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    previous_players, expansions, color, is_expansion, parent_ids
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (
                 game.get('id'), game.get('name'), game.get('description'), categories_json, mechanics_json,
                 players_json,
@@ -160,7 +122,8 @@ class SqliteIndexer:
                 game.get('numplays'), game.get('image'), tags_json, collection_owners_json,
                 previous_players_json,
                 expansions_json, color_str,
-                1 if game.get('is_expansion') else 0
+                1 if game.get('is_expansion') else 0,
+                json.dumps(game.get('parent_ids') or [])
             ))
         conn.commit()
         conn.close()

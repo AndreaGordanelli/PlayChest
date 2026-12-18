@@ -112,8 +112,17 @@ def check_for_upstream_updates_via_github(github_repo):
     except Exception:
         return
 
-def main(args):
+def _load_config(args):
+    """Read config.ini; for per-user builds (--usernames) it is optional."""
+    if args.usernames and not Path(args.config).exists():
+        return {"title": "PlayChest"}
     config = parse_config_file(args.config)
+    config.setdefault("title", "PlayChest")
+    return config
+
+
+def main(args):
+    config = _load_config(args)
     # Convert flat config to nested structure for backward compatibility
     SETTINGS = create_nested_config(config)
 
@@ -140,12 +149,18 @@ def _run_index(args, SETTINGS):
         token=bgg_token,
     )
     extra_params = SETTINGS["boardgamegeek"].get("extra_params", {"own": 1})
-    user_names = SETTINGS["boardgamegeek"].get("user_names") or [SETTINGS["boardgamegeek"]["user_name"]]
+    if args.usernames:
+        user_names = [name.strip() for name in args.usernames.split(",") if name.strip()]
+    else:
+        user_names = SETTINGS["boardgamegeek"].get("user_names") or [SETTINGS["boardgamegeek"]["user_name"]]
+    if not user_names or not all(user_names):
+        raise ValueError("No BoardGameGeek username configured")
     print(f"Importing BoardGameGeek collections for: {', '.join(user_names)}")
     collection = load_merged_collection(
         downloader,
         user_names=user_names,
         extra_params=extra_params,
+        keep_orphan_expansions=args.keep_orphan_expansions,
     )
 
     # Deduplicate collection based on game ID
@@ -157,15 +172,22 @@ def _run_index(args, SETTINGS):
             seen_ids.add(game.id)
     collection = unique_collection
 
-    num_games = len(collection)
-    num_expansions = sum([len(game.expansions) for game in collection])
+    visible_games = [game for game in collection if not getattr(game, "is_hidden_expansion", False)]
+    num_games = len(visible_games)
+    num_expansions = sum([len(game.expansions) for game in visible_games])
     print(f"Imported {num_games} games and {num_expansions} expansions from boardgamegeek.")
 
     if not len(collection):
+        if args.usernames:
+            raise RuntimeError(
+                f"No owned games found on BoardGameGeek for {', '.join(user_names)}. "
+                "Check the username and that the collection is public."
+            )
         assert False, "No games imported, is the boardgamegeek part of config.ini correctly set?"
 
     # Create SQLite database
-    sqlite_path = "gamecache.sqlite"
+    output_path = args.output or "gamecache.sqlite.gz"
+    sqlite_path = output_path[:-3] if output_path.endswith(".gz") else output_path
     indexer = SqliteIndexer(sqlite_path)
     indexer.add_objects(collection)
     print(f"Created SQLite database with {num_games} games and {num_expansions} expansions.")
@@ -234,6 +256,23 @@ if __name__ == '__main__':
         help="Print debug information, such as requests made and responses received."
     )
     parser.add_argument(
+        '--usernames',
+        type=str,
+        default="",
+        help="Comma-separated BGG usernames to import instead of the ones in config.ini."
+    )
+    parser.add_argument(
+        '--output',
+        type=str,
+        default="",
+        help="Path of the gzipped database to write (default: gamecache.sqlite.gz)."
+    )
+    parser.add_argument(
+        '--keep_orphan_expansions',
+        action='store_true',
+        help="Keep expansions without an owned base game as hidden rows (used for group libraries)."
+    )
+    parser.add_argument(
         '--config',
         type=str,
         required=False,
@@ -245,5 +284,6 @@ if __name__ == '__main__':
 
     try:
         main(args)
-    except Exception:
+    except Exception as error:
+        print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)

@@ -206,6 +206,7 @@
       init();
       return;
     }
+    if (document.body.classList.contains('is-onboarding')) return;
     setTimeout(waitForApp, 200);
   }
 

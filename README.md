@@ -31,6 +31,7 @@ Build a searchable, filterable site for your BoardGameGeek collection: download 
 - [x] Saved nights (named filter presets)
 - [x] Expansions grouped under the base game
 - [x] Both of us picker
+- [x] Accounts: sign up, link a BGG username, groups with invite links and a combined library
 
 ### Coming next
 
@@ -44,7 +45,7 @@ Build a searchable, filterable site for your BoardGameGeek collection: download 
 - [ ] Read-only REST API over the database
 - [ ] Shelf location / price paid on game cards
 - [ ] “Not played in X months” (using BGG play dates)
-- [ ] Basic authentication (LAN/internet protection)
+- [ ] Email verification and password reset by email
 
 ## Quick start
 
@@ -100,6 +101,20 @@ GAMECACHE_UPDATE_INTERVAL=7200 docker compose up --build
 ```
 
 Set `0` to disable scheduled updates.
+
+### Accounts and groups
+
+Anyone can create an account at `/account.html`, link their BoardGameGeek username, and browse their own collection. A group combines its members' collections into one library, and members join through an invite link (valid for 7 days). The "Collection" filter shows who owns each game.
+
+- Each linked BGG username is imported once into its own file under `data/libraries/`. Imports run one at a time in the background, so the server never sends BGG parallel requests.
+- A group library is a local merge of its members' files, so joining or leaving a group needs no extra BGG calls. An expansion one member owns is attached to the base game another member owns.
+- Linked collections refresh every 6 hours (`GAMECACHE_USER_REFRESH_INTERVAL`, in seconds; `0` turns it off). Users can also press "Sync now" (at most once every 10 minutes).
+- Notes and saved nights are stored per account. Signed-out visitors still see the shared notes, but only the admin can change them once `GAMECACHE_ADMIN_PASSWORD` is set.
+- Passwords are hashed with scrypt; sessions are HttpOnly cookies that last 30 days. Sign-in and sign-up are rate limited per IP.
+- Set `GAMECACHE_ALLOW_SIGNUPS=false` to close sign-ups (existing accounts keep working).
+- The library configured in `config.ini` stays available as "Shared library" for everyone. Without it, signed-out visitors see a welcome page.
+
+Put the server behind HTTPS (and forward `X-Forwarded-Proto`) before opening it to the internet, so session cookies are marked `Secure`.
 
 ## Current features
 
@@ -171,7 +186,13 @@ You can then open and filter the collection without a network connection. Sync, 
 | `GET /api/admin/session` | Admin session status |
 | `POST /api/sync` | Manual sync (admin session) |
 | `GET`/`POST`/`DELETE /api/usernames` | Collection usernames (admin session) |
-| `GET`/`PUT /api/nights` | Saved nights |
+| `GET`/`PUT /api/nights` | Saved nights (per account when signed in) |
+| `POST /api/auth/register`, `/login`, `/logout` | Accounts |
+| `GET`/`PATCH`/`DELETE /api/me` | Current account, its libraries and groups |
+| `PUT`/`DELETE /api/me/bgg`, `POST /api/me/bgg/sync` | Link, unlink, or refresh a BGG username |
+| `GET`/`POST /api/groups`, `GET`/`PATCH`/`DELETE /api/groups/<id>` | Groups |
+| `POST /api/groups/<id>/invites`, `POST /api/invites/<token>/accept` | Invite links |
+| `GET /api/library/me.sqlite.gz`, `/api/library/groups/<id>.sqlite.gz` | Library files (members only) |
 | `/admin.html` | Admin UI (password protected) |
 
 ## Local development (without Docker)
@@ -181,6 +202,12 @@ pip install -r scripts/requirements.txt
 python scripts/validate_setup.py
 python scripts/download_and_index.py --cache_bgg
 python -m http.server 8080
+```
+
+Run the account and group tests with:
+
+```bash
+python -m unittest discover -s scripts/tests -t scripts
 ```
 
 ## Troubleshooting
