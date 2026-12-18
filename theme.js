@@ -11,7 +11,7 @@
     document.documentElement.dataset.theme = theme;
     const meta = document.getElementById('themeColorMeta');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#16171b' : '#f3f3f6');
+      meta.setAttribute('content', theme === 'dark' ? '#16171a' : '#f4f5f8');
     }
     const toggle = document.getElementById('themeToggle');
     if (toggle) {

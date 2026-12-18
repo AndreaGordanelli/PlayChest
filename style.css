@@ -1,8 +1,10 @@
 /* ==========================================================================
-   PlayChest: modern app shell
+   PlayChest: app shell in a GitLab/Linear style
    Sidebar for navigation and filters, main pane for the library.
-   Cool neutrals, one violet accent, Inter throughout. Every color is a
-   token so light and dark stay in sync.
+   Flat neutral surfaces, hairline borders, small radii and 13px Inter.
+   Colors follow Linear's palette: Magic Blue #5e6ad2 as the one accent,
+   Mercury White #f4f5f8 and Nordic Gray #222326 for the neutrals.
+   Every color is a token so light and dark stay in sync.
    ========================================================================== */
 
 *,
@@ -14,84 +16,94 @@
 :root,
 html[data-theme="light"] {
     color-scheme: light;
-    --colorApp: #f3f3f6;
-    --colorSidebar: #ebebf0;
-    --colorBg: #f8f8fa;
-    --colorBgMuted: rgba(248, 248, 250, 0.9);
+    --colorApp: #f4f5f8;
+    --colorSidebar: #f4f5f8;
+    --colorBg: #ffffff;
+    --colorBgMuted: rgba(255, 255, 255, 0.92);
     --colorSurface: #ffffff;
-    --colorSurface2: #f1f1f5;
-    --colorSurfaceHover: #e6e6ec;
-    --colorTextStrong: #0e1014;
-    --colorText: #30333b;
-    --colorTextMuted: #686c78;
-    --colorBorder: #dfe0e6;
-    --colorBorderSubtle: #e9e9ee;
-    --colorAccent: #5b4ff0;
-    --colorAccentHover: #4c40e0;
-    --colorAccentSoft: rgba(91, 79, 240, 0.1);
-    --colorAccentText: #4b3fe0;
+    --colorSurface2: #f4f5f8;
+    --colorSurfaceHover: #ebecf1;
+    --colorTextStrong: #222326;
+    --colorText: #3c3e45;
+    --colorTextMuted: #6b6f78;
+    --colorBorder: #e1e2e8;
+    --colorBorderSubtle: #eaebf0;
+    --colorAccent: #5e6ad2;
+    --colorAccentHover: #4f5bc4;
+    --colorAccentSoft: rgba(94, 106, 210, 0.1);
+    --colorAccentText: #4b56bd;
     --colorOnAccent: #ffffff;
-    --colorChip: rgba(14, 16, 20, 0.05);
-    --colorChipHover: rgba(14, 16, 20, 0.09);
-    --colorShadow: rgba(16, 18, 32, 0.12);
+    --colorChip: rgba(34, 35, 38, 0.045);
+    --colorChipHover: rgba(34, 35, 38, 0.08);
+    --colorShadow: rgba(16, 18, 32, 0.1);
     --colorHighlight: #fde68a;
     --colorError: #c42b2b;
-    --colorErrorBg: #fdecec;
-    --colorErrorBorder: #f2b8b8;
-    --colorOverlay: rgba(10, 11, 18, 0.5);
-    --colorGaugeTrack: #e1e2e8;
-    --colorImageBorder: rgba(14, 16, 20, 0.08);
-    --colorImageBorderStrong: rgba(14, 16, 20, 0.24);
-    --coverMatAlpha: 0.16;
-    --shadowCard: 0 1px 2px rgba(16, 18, 32, 0.05);
-    --shadowLift: 0 12px 28px rgba(16, 18, 32, 0.14);
-    --shadowPanel: 0 24px 64px rgba(10, 11, 18, 0.24);
+    --colorErrorBg: #fdeeee;
+    --colorErrorBorder: #f2c2c2;
+    --colorOverlay: rgba(10, 11, 18, 0.4);
+    --colorGaugeTrack: #e6e6ea;
+    --colorImageBorder: rgba(26, 27, 30, 0.08);
+    --colorImageBorderStrong: rgba(26, 27, 30, 0.22);
+    --coverMatAlpha: 0.12;
+    --colorSuccess: #217645;
+    --colorSuccessBg: #e6f4ea;
+    --colorWarning: #9a6700;
+    --colorWarningBg: #fff4d6;
+    --shadowCard: none;
+    --shadowLift: 0 4px 12px rgba(16, 18, 32, 0.08);
+    --shadowPanel: 0 16px 48px rgba(10, 11, 18, 0.18);
+    --shadowButton: 0 1px 1px rgba(16, 18, 32, 0.04);
 }
 
 html[data-theme="dark"] {
     color-scheme: dark;
-    --colorApp: #121317;
-    --colorSidebar: #16171b;
-    --colorBg: #1b1c21;
-    --colorBgMuted: rgba(27, 28, 33, 0.9);
-    --colorSurface: #232429;
-    --colorSurface2: #2a2b31;
-    --colorSurfaceHover: #31323a;
-    --colorTextStrong: #f4f5f7;
-    --colorText: #d6d8de;
-    --colorTextMuted: #9497a3;
-    --colorBorder: #33353d;
-    --colorBorderSubtle: #2a2c32;
-    --colorAccent: #7b6dff;
-    --colorAccentHover: #8f83ff;
-    --colorAccentSoft: rgba(123, 109, 255, 0.16);
-    --colorAccentText: #a79eff;
+    --colorApp: #16171a;
+    --colorSidebar: #16171a;
+    --colorBg: #1b1c1f;
+    --colorBgMuted: rgba(27, 28, 31, 0.92);
+    --colorSurface: #222326;
+    --colorSurface2: #28292d;
+    --colorSurfaceHover: #2f3034;
+    --colorTextStrong: #f4f5f8;
+    --colorText: #d1d3d8;
+    --colorTextMuted: #8f929b;
+    --colorBorder: #323338;
+    --colorBorderSubtle: #2a2b2f;
+    --colorAccent: #5e6ad2;
+    --colorAccentHover: #6f7ad9;
+    --colorAccentSoft: rgba(94, 106, 210, 0.2);
+    --colorAccentText: #a3abf0;
     --colorOnAccent: #ffffff;
-    --colorChip: rgba(255, 255, 255, 0.06);
-    --colorChipHover: rgba(255, 255, 255, 0.1);
+    --colorChip: rgba(255, 255, 255, 0.05);
+    --colorChipHover: rgba(255, 255, 255, 0.09);
     --colorShadow: rgba(0, 0, 0, 0.45);
-    --colorHighlight: #a78bfa;
+    --colorHighlight: #8b93e8;
     --colorError: #ff8a8a;
     --colorErrorBg: #3a1a1d;
     --colorErrorBorder: #6b2b31;
-    --colorOverlay: rgba(0, 0, 0, 0.62);
-    --colorGaugeTrack: #3a3c45;
+    --colorOverlay: rgba(0, 0, 0, 0.6);
+    --colorGaugeTrack: #33353a;
     --colorImageBorder: rgba(255, 255, 255, 0.07);
-    --colorImageBorderStrong: rgba(255, 255, 255, 0.22);
-    --coverMatAlpha: 0.22;
-    --shadowCard: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadowLift: 0 14px 32px rgba(0, 0, 0, 0.5);
-    --shadowPanel: 0 24px 72px rgba(0, 0, 0, 0.6);
+    --colorImageBorderStrong: rgba(255, 255, 255, 0.2);
+    --coverMatAlpha: 0.16;
+    --colorSuccess: #6fd39a;
+    --colorSuccessBg: rgba(111, 211, 154, 0.12);
+    --colorWarning: #e8c15a;
+    --colorWarningBg: rgba(232, 193, 90, 0.12);
+    --shadowCard: none;
+    --shadowLift: 0 6px 18px rgba(0, 0, 0, 0.4);
+    --shadowPanel: 0 20px 60px rgba(0, 0, 0, 0.55);
+    --shadowButton: 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 :root {
     --fontBody: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
-    --radiusXs: 6px;
-    --radiusSm: 8px;
-    --radiusMd: 12px;
-    --radiusLg: 16px;
+    --radiusXs: 4px;
+    --radiusSm: 6px;
+    --radiusMd: 8px;
+    --radiusLg: 10px;
     --radiusPill: 999px;
-    --sidebarWidth: 280px;
+    --sidebarWidth: 256px;
     --gutter: clamp(16px, 2.5vw, 32px);
     --bottomBarHeight: 0px;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -110,7 +122,7 @@ body {
     background: var(--colorBg);
     color: var(--colorText);
     font-family: var(--fontBody);
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
@@ -214,8 +226,7 @@ details > summary:first-of-type {
     width: 32px;
     height: 32px;
     border-radius: 10px;
-    background: linear-gradient(135deg, var(--colorAccent), #b06bff);
-    box-shadow: 0 4px 12px var(--colorAccentSoft);
+    background: var(--colorAccent);
 }
 
 .logo::before {
@@ -2650,7 +2661,7 @@ body:has(.game-card[open])::before {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--colorAccent), #b06bff);
+    background: hsl(var(--avatarHue, 234) 48% 52%);
     color: #fff;
     font-size: 13px;
     font-weight: 700;
@@ -3470,5 +3481,642 @@ html[data-theme="dark"] .groupIcon {
 
     .accountMain {
         padding-top: 20px;
+    }
+}
+
+/* ==========================================================================
+   GitLab/Linear finish
+   Flatter, denser controls: 32px buttons, hairline borders instead of
+   shadows, neutral badges, and section cards that read like settings
+   panels. Kept last so it settles the look of everything above.
+   ========================================================================== */
+
+h2 {
+    letter-spacing: 0.04em;
+}
+
+/* Buttons */
+.primary-btn,
+.secondary-btn,
+.save-note-btn,
+.clear-button {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radiusSm);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.primary-btn,
+.save-note-btn {
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadowButton);
+}
+
+.secondary-btn,
+.clear-button {
+    box-shadow: var(--shadowButton);
+}
+
+.secondary-btn:hover,
+.clear-button:hover {
+    border-color: var(--colorImageBorderStrong);
+    background: var(--colorSurface2);
+}
+
+.primary-btn:disabled,
+.secondary-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.dangerBtn {
+    color: var(--colorError);
+}
+
+.iconBtn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radiusSm);
+}
+
+/* Sidebar and top bar */
+.brandName {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.logo {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radiusSm);
+}
+
+.logo::before {
+    width: 14px;
+    height: 14px;
+}
+
+#search-input {
+    height: 32px;
+    border-color: var(--colorBorder);
+    border-radius: var(--radiusSm);
+    background: var(--colorSurface);
+    font-size: 13px;
+}
+
+html[data-theme="dark"] #search-input {
+    background: var(--colorSurface);
+}
+
+#search-input:focus {
+    box-shadow: 0 0 0 2px var(--colorAccentSoft);
+}
+
+.toolbar-btn {
+    height: 30px;
+    padding: 0 8px;
+    gap: 8px;
+    border-radius: var(--radiusSm);
+    color: var(--colorText);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.toolbar-btn .material-symbols-rounded {
+    font-size: 18px;
+}
+
+.toolbar-btn:hover {
+    background: var(--colorChipHover);
+}
+
+.toolbar-btn.is-active {
+    background: var(--colorChipHover);
+    color: var(--colorTextStrong);
+}
+
+.toolbar-btn.is-active .material-symbols-rounded {
+    color: var(--colorTextStrong);
+}
+
+.toolbar-btn-primary,
+.toolbar-btn-primary:hover {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadowButton);
+    font-weight: 500;
+}
+
+.quickLabel {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.quickChip {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: var(--radiusSm);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.pageTitle {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.searchMeta {
+    margin-bottom: 16px;
+}
+
+@media (min-width: 1024px) {
+    .search {
+        gap: 16px;
+        padding: 12px 10px 16px;
+    }
+
+    .searchTop {
+        gap: 12px 6px;
+    }
+
+    .sideLabel,
+    .quickLabel {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+
+    .sideLabel {
+        padding: 0 8px 4px;
+    }
+
+    .toolbar {
+        gap: 1px;
+    }
+
+    .toolbar-btn-primary {
+        height: 32px;
+        margin-bottom: 10px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadowButton);
+    }
+
+    .quickBar {
+        gap: 14px;
+        padding-top: 14px;
+        border-top-color: var(--colorBorderSubtle);
+    }
+
+    .quickGroup {
+        gap: 3px;
+        padding: 0 2px;
+    }
+
+    .quickChip {
+        padding: 0 4px;
+    }
+
+    .quickFiltersBtn {
+        height: 30px;
+        margin: 0 2px;
+    }
+
+    .wrapper {
+        padding-top: 20px;
+    }
+}
+
+/* Game cards: flat, bordered, no lift */
+.game-grid {
+    gap: 12px;
+}
+
+.game-summary {
+    border-color: var(--colorBorder);
+    border-radius: var(--radiusMd);
+    box-shadow: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.game-card:not([open]) .game-summary:hover {
+    transform: none;
+    border-color: var(--colorImageBorderStrong);
+    box-shadow: var(--shadowLift);
+}
+
+.game-cover {
+    border-bottom: 1px solid var(--colorBorderSubtle);
+    background: rgba(var(--game-rgb, 128, 128, 128), var(--coverMatAlpha));
+}
+
+html[data-theme="dark"] .game-cover {
+    background: rgba(var(--game-rgb, 128, 128, 128), var(--coverMatAlpha));
+}
+
+.game-image {
+    border-radius: 3px;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+}
+
+.game-card:not([open]) .game-summary:hover .game-image {
+    transform: none;
+}
+
+.gameRatingBadge {
+    border-radius: var(--radiusXs);
+    font-weight: 500;
+}
+
+.gameSummaryMeta {
+    padding: 8px 10px 10px;
+}
+
+.gameSummaryName {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.gameSummaryExpansions {
+    border-radius: var(--radiusPill);
+    font-weight: 500;
+}
+
+/* Library picker menu */
+.libraryPicker {
+    border-radius: var(--radiusSm);
+}
+
+.libraryMenu {
+    padding: 4px;
+    border-radius: var(--radiusMd);
+    box-shadow: var(--shadowPanel);
+    font-size: 13px;
+}
+
+.libraryMenuLabel {
+    padding: 6px 8px 2px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+
+.libraryMenuItem {
+    min-height: 32px;
+    padding: 0 8px;
+    gap: 8px;
+    border-radius: var(--radiusXs);
+}
+
+.libraryMenuItem.is-active {
+    background: var(--colorChipHover);
+    color: var(--colorTextStrong);
+}
+
+/* Onboarding states */
+.onboarding {
+    gap: 12px;
+    max-width: 480px;
+}
+
+.onboarding h2 {
+    font-size: clamp(20px, 2.4vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.onboarding p {
+    color: var(--colorTextMuted);
+}
+
+.onboardingArt {
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--colorBorder);
+    border-radius: var(--radiusLg);
+    background: var(--colorSurface);
+    color: var(--colorTextMuted);
+}
+
+.onboardingArtError {
+    border-color: var(--colorErrorBorder);
+    background: var(--colorErrorBg);
+    color: var(--colorError);
+}
+
+.logoLarge {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radiusSm);
+}
+
+.logoLarge::before {
+    width: 20px;
+    height: 20px;
+}
+
+.onboardingSteps {
+    border-color: var(--colorBorder);
+    border-radius: var(--radiusMd);
+    box-shadow: none;
+}
+
+/* Account page */
+.accountTopbar {
+    min-height: 48px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 8px;
+    background: var(--colorBgMuted);
+    backdrop-filter: saturate(1.4) blur(8px);
+}
+
+.accountTopbar .backLink {
+    height: 32px;
+    padding: 0 10px 0 8px;
+    border: 1px solid var(--colorBorder);
+    background: var(--colorSurface);
+    box-shadow: var(--shadowButton);
+    font-weight: 500;
+}
+
+.accountTopbar .backLink:hover {
+    background: var(--colorSurface2);
+}
+
+.accountPage {
+    background: var(--colorApp);
+}
+
+.accountMain {
+    gap: 16px;
+    width: min(720px, 100%);
+    padding-top: 28px;
+}
+
+.accountMain > h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.card {
+    gap: 14px;
+    padding: 16px 18px;
+    border-color: var(--colorBorder);
+    border-radius: var(--radiusMd);
+    box-shadow: none;
+}
+
+.cardHeader {
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.cardHeader h2 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+
+.cardHeader p {
+    font-size: 13px;
+}
+
+.cardHeader > .material-symbols-rounded {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--colorBorder);
+    border-radius: var(--radiusSm);
+    background: var(--colorSurface2);
+    color: var(--colorTextMuted);
+    font-size: 16px;
+}
+
+.authCard {
+    width: min(400px, 100%);
+    padding: 24px;
+}
+
+.authCard h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.authTabs {
+    padding: 2px;
+    border: 1px solid var(--colorBorder);
+    border-radius: var(--radiusSm);
+    background: var(--colorSurface2);
+}
+
+.authTabs button {
+    min-height: 28px;
+    border-radius: var(--radiusXs);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.authTabs button[aria-selected="true"] {
+    box-shadow: 0 0 0 1px var(--colorBorder), var(--shadowButton);
+}
+
+.field > span {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.field input,
+.inlineForm input,
+.onboardingForm input {
+    min-height: 32px;
+    border-radius: var(--radiusSm);
+    font-size: 13px;
+}
+
+.inviteBanner {
+    gap: 10px;
+    padding: 12px 14px;
+    border-color: color-mix(in srgb, var(--colorAccent) 35%, transparent);
+    border-radius: var(--radiusMd);
+}
+
+/* GitLab-style badges */
+.statusPill {
+    gap: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.statusPill[data-status="ready"] {
+    background: var(--colorSuccessBg);
+    color: var(--colorSuccess);
+}
+
+.statusPill[data-status="queued"],
+.statusPill[data-status="syncing"] {
+    background: var(--colorWarningBg);
+    color: var(--colorWarning);
+}
+
+.statusPill[data-status="failed"] {
+    background: var(--colorErrorBg);
+    color: var(--colorError);
+}
+
+.statusPill::before {
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+}
+
+.statusPill[data-status="ready"]::before,
+.statusPill[data-status="failed"]::before {
+    background: currentColor;
+}
+
+.roleBadge {
+    padding: 1px 8px;
+    border: 1px solid var(--colorBorder);
+    background: var(--colorSurface2);
+    color: var(--colorTextMuted);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Groups and members */
+.groupList {
+    gap: 8px;
+}
+
+.groupItem {
+    border-color: var(--colorBorder);
+    border-radius: var(--radiusMd);
+    background: var(--colorSurface);
+    overflow: hidden;
+}
+
+.groupItem > summary {
+    gap: 10px;
+    padding: 10px 12px;
+}
+
+.groupItem > summary:hover {
+    background: var(--colorSurface2);
+}
+
+.groupItem[open] > summary {
+    border-bottom: 1px solid var(--colorBorderSubtle);
+}
+
+.groupIcon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radiusSm);
+    font-size: 13px;
+}
+
+.groupBody {
+    padding: 8px 12px 12px;
+}
+
+.memberList {
+    gap: 0;
+}
+
+.memberRow {
+    min-height: 44px;
+    padding: 6px 4px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--colorBorderSubtle);
+}
+
+.memberRow:last-child {
+    border-bottom: 0;
+}
+
+.memberRow:hover {
+    background: transparent;
+}
+
+.memberRow .avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+}
+
+.memberInfo strong {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.avatar {
+    font-weight: 600;
+}
+
+.profileRow .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 15px;
+}
+
+.profileRow .memberInfo strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profileRow .memberInfo span {
+    font-size: 13px;
+}
+
+.inviteBox input {
+    height: 32px;
+    border-style: solid;
+    background: var(--colorSurface2);
+    font-size: 12px;
+}
+
+.emptyState {
+    padding: 16px;
+    border-radius: var(--radiusMd);
+    background: var(--colorSurface2);
+}
+
+.dangerZone summary {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.toast {
+    border-radius: var(--radiusSm);
+    font-size: 13px;
+}
+
+.cardHeader .cardHeaderAction {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Small screens: keep the profile row readable */
+@media (max-width: 560px) {
+    .profileRow {
+        flex-wrap: wrap;
+        row-gap: 12px;
+    }
+
+    .profileRow .memberInfo {
+        flex: 1 1 calc(100% - 60px);
+    }
+
+    .profileRow .secondary-btn {
+        flex: 1 1 0;
+    }
+
+    .groupActions .spacer {
+        display: none;
     }
 }
