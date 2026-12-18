@@ -286,6 +286,9 @@
       return;
     }
     const isOwner = detail.role === 'owner';
+    // Keep the header counts in step with the freshly loaded detail.
+    const summaryMeta = body.closest('details')?.querySelector('.groupName span');
+    if (summaryMeta) summaryMeta.textContent = groupMeta(detail.members.length, detail.gameCount);
     const memberStatus = member => {
       if (member.collectionStatus === 'unlinked') return 'No BoardGameGeek account linked';
       if (member.collectionStatus === 'ready') return `@${member.bggUsername} · ${member.gameCount.toLocaleString()} games`;
@@ -378,6 +381,10 @@
     }
   }
 
+  function groupMeta(memberCount, gameCount) {
+    return `${memberCount} member${memberCount === 1 ? '' : 's'} · ${(gameCount || 0).toLocaleString()} games`;
+  }
+
   function groupItem(group) {
     const body = el('div', { class: 'groupBody' });
     const item = el('details', { class: 'groupItem', open: openGroups.has(group.id) },
@@ -385,7 +392,7 @@
         el('span', { class: 'groupIcon', style: `--groupHue:${hue(group.id)}`, text: group.name.slice(0, 1).toUpperCase() }),
         el('span', { class: 'groupName' },
           el('strong', { text: group.name }),
-          el('span', { text: `${group.memberCount} member${group.memberCount === 1 ? '' : 's'} · ${(group.gameCount || 0).toLocaleString()} games` })),
+          el('span', { text: groupMeta(group.memberCount, group.gameCount) })),
         group.role === 'owner' ? el('span', { class: 'roleBadge', text: 'Owner' }) : null,
         icon('expand_more', 'icon-medium chevron')),
       body);
